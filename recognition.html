@@ -1,0 +1,225 @@
+<!-- ================================================================================================================================ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM Serif Display:wght@400;700&display=swap">
+    <title>Gesture Recognition</title>
+    <style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Jost', sans-serif;
+        font-size: 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: url('/static/images/a.jpg') no-repeat center center fixed;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        color: #ffffff;
+        text-align: center;
+        background-color: rgba(0, 0, 0, 0.5); 
+    }
+    .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 140%;
+        z-index: -1;
+        filter: brightness(10%) contrast(1000%); 
+        background: rgba(0, 0, 0, 0.5);
+    }
+    .container {
+        position: relative; 
+        width: 50px;
+        padding: 10px;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 600px; 
+    }
+    .video-container {
+        position: relative;
+        width: 50%; 
+        max-width: 400px; 
+        margin: 20px auto;
+        overflow: hidden;
+        padding: 10px;
+        box-shadow: 0 0 10px rgb(255, 255, 255);
+    }
+    .video-container video {
+        width: 50%;
+        height: 50px;
+        display: block;
+    }
+    .text {
+        margin-bottom: 20px;
+    }
+    .buttons {
+        text-align: center;
+        margin-top: auto; 
+    }
+    .buttons button {
+        padding: 10px 20px;
+        font-size: 25px;
+        cursor: pointer;
+        background-color: #ffffff;
+        border: none;      
+        border-radius: 50px;
+        text-decoration: none;
+        margin: 10px;
+        color: #000000;
+        font-family: 'Jost', sans-serif; 
+        font-weight: 700;
+        width: 150px;
+        
+    }
+    .buttons button:hover {
+        background-color: #000000;
+        color: #ffffff;
+    }
+    .upload-section {
+        margin-top: 20px;
+        text-align: center;
+        font-family: 'Jost', sans-serif; 
+        font-weight: 400; 
+        font-size: 40px;
+    }
+    .upload-section input[type="file"] {
+        display: none; 
+        font-family: 'Jost', sans-serif;
+    }
+    .upload-section label {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #ffffff;
+        color: rgb(0, 0, 0);
+        cursor: pointer;
+        border-radius: 30px;
+        border: none;
+        font-weight: 700;
+        font-size: 25px;    
+    }
+    .upload-section label:hover {
+        background-color: #000000;
+        color: #ffffff;
+        transform: scale(1.05);
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+    .upload-section img {
+        max-width: 300px;
+        max-height: 100px;
+        margin-top: 10px;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgb(255, 254, 254);
+    }
+    button[type="submit"] {
+        padding: 10px 20px;
+        font-size: 20px;
+        cursor: pointer;
+        background-color: #ffffff;
+        border: none;
+        color: rgb(0, 0, 0);
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 700;
+        font-family: 'Jost', sans-serif; 
+        transform: scale(1.05);
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+    button[type="submit"]:hover {
+        font-family: 'Jost', sans-serif; 
+        background-color: #000000;
+        color: rgb(255, 255, 255);
+        transform: scale(1.05);
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+    button[type="submit"]:active {
+        background-color: #3e8e41;
+        transform: scale(1.05);
+    }
+    </style>
+</head>
+<body>
+    <h1> Recognize Your Gesture</h1>
+    <div>
+        <img id="video" src="{{ url_for('video_feed') }}">
+    </div>
+    <div class="overlay"></div>
+    <div class="container">
+    <div class="buttons">
+        <a href="{{ url_for('home') }}">
+            <button type="button">Close</button>
+        </a>
+    </div>
+    </div>
+    
+
+    <div class="upload-section">
+        <p>Do you want to upload your own gesture ideas?</p>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <label for="fileInput">Choose File</label>
+            <input type="file" id="fileInput" name="gesture_image" accept=".jpg, .jpeg, .png" required onchange="previewImage(event)">
+            <input type="hidden" id="gestureLabel" name="gesture_label" placeholder="Enter gesture name" required>
+            <button type="submit">Upload</button>
+        </form>
+        <img id="previewImage" src="/static/images/custom_upload_icon.png">
+        <div id="message" style="color: white; font-family: 'Jost', sans-serif; font-size: 20px;"></div>
+    </div>
+
+
+    <script>
+        document.getElementById('video').src = "{{ url_for('video_feed') }}";
+
+        function previewImage(event) {
+            var preview = document.getElementById('previewImage');
+            var file = event.target.files[0];
+            var reader = new FileReader();
+            reader.onloadend = function() {
+                preview.src = reader.result;
+                var label = prompt("Enter the gesture name:");
+                if (label) {
+                    document.getElementById('gestureLabel').value = label;
+                } else {
+                    document.getElementById('fileInput').value = ''; // Reset file input
+                    preview.src = '/static/images/custom_upload_icon.png'; // Reset preview image
+                }
+            }
+            if (file) {
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = "/static/images/custom_upload_icon.png";
+            }
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            var formData = new FormData(this);
+            fetch('/upload_gesture', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('message').textContent = data.message;
+                document.getElementById('fileInput').value = '';
+                document.getElementById('gestureLabel').value = '';
+                document.getElementById('previewImage').src = '/static/images/custom_upload_icon.png';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('message').textContent = 'Failed to upload';
+            });
+        });
+    </script>
+</body>
+</html>
